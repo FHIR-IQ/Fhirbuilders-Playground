@@ -1,0 +1,27 @@
+# Secrets
+.env
+.env.local
+
+# Synthetic patient data (regenerate with Synthea — don't commit)
+data/
+*.ndjson
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# uv / build
+dist/
+build/
+*.egg-info/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Playwright (used during setup)
+.playwright-mcp/
