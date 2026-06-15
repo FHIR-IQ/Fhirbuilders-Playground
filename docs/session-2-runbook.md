@@ -23,14 +23,28 @@ patients.
 
 ## Stage 1 — Synthetic patients with Synthea
 
-> Help me generate a handful of synthetic patients with Synthea and land their FHIR bundles in
-> `data/`. I want patients who have clinical notes / DocumentReference resources so we have text
-> to search later. Walk me through running it and show me what one patient bundle looks like.
+**Fast path (no Java needed) — recommended for the live session.** Synthea is a Java tool, and not
+every machine has a Java runtime. You don't need it: MITRE publishes **pre-generated** Synthea FHIR
+bundles. Use the **November 2021 R4** set — it includes narrative clinical notes (the September 2019
+set does *not*, which breaks the search stages).
 
-**Done when:** `data/` has a few FHIR bundle `.json` files and you've looked at one patient's structure.
+> Download a few pre-generated Synthea **R4 (Nov 2021)** FHIR bundles into `data/synthea/` for me —
+> source: `synthetichealth/synthea-sample-data` → `downloads/synthea_sample_data_fhir_r4_nov2021.zip`.
+> I only want a handful of patients, not the whole 90MB set. Then run
+> `python3 scripts/inspect_synthea.py` and walk me through what's in one patient: their resources
+> and a sample of the clinical-note text we'll search later.
+
+**Optional — generate fresh (needs Java):** if you have a Java runtime and want to make your own
+patients, ask Claude Code to clone Synthea and run it with note generation enabled. Slower, not
+needed for today.
+
+**Done when:** `data/synthea/` has a few FHIR bundles and `inspect_synthea.py` shows each patient's
+resource tally **and** a clinical-note sample. (✅ Dry-run verified: 4 patients → 30 note documents.)
 
 *Why it matters:* FHIR is the lingua franca of health data. Synthea gives us realistic-shaped
-records without touching real patients.
+records without touching real patients. The narrative notes we'll search live in two spots —
+`DocumentReference.content` and `DiagnosticReport.presentedForm` — both already decoded by the
+inspector script.
 
 ---
 
