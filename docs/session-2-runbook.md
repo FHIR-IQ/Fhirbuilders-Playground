@@ -50,12 +50,25 @@ inspector script.
 
 ## Stage 2 — Stand up pgvector on Supabase
 
-> I have a Supabase project. Help me enable the `pgvector` extension and create a table to store
-> clinical-note chunks: an id, the patient id, the note text, and an embedding vector column.
-> Put any setup SQL in `scripts/schema.sql` and tell me exactly what to run in the Supabase SQL editor.
+The **Supabase MCP server is already wired into this repo** (`.mcp.json`, project
+`hspqvcoinujtfodreqaf`). One-time auth in a real terminal (not the IDE extension):
+run `claude` then `/mcp`, pick `supabase`, and authenticate. After that Claude Code can run
+SQL against your project directly.
 
-**Done when:** Supabase has a `note_chunks` table with a `vector` column, and `DATABASE_URL` /
-`SUPABASE_*` are filled into `.env`.
+> Using the Supabase MCP server, enable the `pgvector` extension and create a `note_chunks` table:
+> id, patient_id (text), note_text (text), and an `embedding vector(1536)` column. Save the SQL to
+> `scripts/schema.sql` too so it's reproducible. Then confirm the extension and table exist.
+
+If you'd rather use the Supabase CLI instead of the MCP server:
+
+```bash
+supabase login
+supabase init
+supabase link --project-ref hspqvcoinujtfodreqaf
+```
+
+**Done when:** the project has a `note_chunks` table with a `vector` column, and `.env` has your
+`SUPABASE_*` values plus a `DATABASE_URL` (with the DB password) for the embedding script.
 
 *Why it matters:* `pgvector` lets a plain Postgres table do similarity search — no separate
 vector database to run.

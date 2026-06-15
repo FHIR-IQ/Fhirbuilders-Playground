@@ -21,6 +21,11 @@ stage-by-stage build.
 - **Secrets live in `.env`, never in code or git.** `.env` is gitignored; `.env.example` holds
   placeholders only.
 
+## Tools wired up
+
+- **Supabase MCP server** (`.mcp.json`, project `hspqvcoinujtfodreqaf`) — use it to run SQL, create
+  tables, and inspect the database directly. Needs one-time auth: `claude` -> `/mcp` -> authenticate.
+
 ## Conventions
 
 - **Language/tooling:** Python with `uv` (FastMCP is Python-first). Keep dependencies in `pyproject.toml`.
