@@ -1,0 +1,114 @@
+# Session 2 Runbook — Build an MCP server over patient data
+
+This is the live-build script. Each stage has a **prompt to paste into Claude Code** and a
+**"done when"** check. Go one stage at a time — watch Claude Code work, read what it writes,
+ask it questions. The point isn't to finish fastest; it's to *see how the pieces fit*.
+
+**The goal:** an MCP server with two tools — `get_patient` (read a FHIR record) and
+`search_clinical_notes` (semantic search over a patient's notes) — running against synthetic
+patients.
+
+> Reminder: **synthetic data only.** Everything here uses Synthea-generated patients. No real PHI.
+
+---
+
+## Stage 0 — Orient (2 min, no code)
+
+> Read `README.md` and `CLAUDE.md` in this repo, then explain back to me in plain language:
+> what are we building today, what does each tool do, and what is MCP actually giving the AI agent?
+
+**Done when:** you can say, in one sentence, what an MCP server is and why a vector DB is in the picture.
+
+---
+
+## Stage 1 — Synthetic patients with Synthea
+
+> Help me generate a handful of synthetic patients with Synthea and land their FHIR bundles in
+> `data/`. I want patients who have clinical notes / DocumentReference resources so we have text
+> to search later. Walk me through running it and show me what one patient bundle looks like.
+
+**Done when:** `data/` has a few FHIR bundle `.json` files and you've looked at one patient's structure.
+
+*Why it matters:* FHIR is the lingua franca of health data. Synthea gives us realistic-shaped
+records without touching real patients.
+
+---
+
+## Stage 2 — Stand up pgvector on Supabase
+
+> I have a Supabase project. Help me enable the `pgvector` extension and create a table to store
+> clinical-note chunks: an id, the patient id, the note text, and an embedding vector column.
+> Put any setup SQL in `scripts/schema.sql` and tell me exactly what to run in the Supabase SQL editor.
+
+**Done when:** Supabase has a `note_chunks` table with a `vector` column, and `DATABASE_URL` /
+`SUPABASE_*` are filled into `.env`.
+
+*Why it matters:* `pgvector` lets a plain Postgres table do similarity search — no separate
+vector database to run.
+
+---
+
+## Stage 3 — FastMCP server + the first tool (`get_patient`)
+
+> Create a FastMCP server at `mcp-server/server.py` with one tool, `get_patient`, that takes a
+> patient id and returns their core info from our Synthea data (name, birthdate, conditions).
+> Keep it simple and well-commented. Then show me how to run it with `fastmcp dev` and call the tool.
+
+**Done when:** `uv run fastmcp dev mcp-server/server.py` runs and `get_patient` returns a patient.
+
+*Why it matters:* This is the smallest possible working MCP server. Everything else is one more tool.
+
+---
+
+## Stage 4 — Embed the clinical notes
+
+> Write `scripts/embed_notes.py` that pulls the clinical-note text out of our Synthea bundles,
+> splits each note into chunks, creates an embedding for each chunk, and inserts them into the
+> `note_chunks` table in Supabase. Run it and confirm rows landed with their vectors.
+
+**Done when:** `note_chunks` has rows, each with text + an embedding.
+
+*Why it matters:* "Embedding" = turning text into a vector that captures meaning, so *similar
+ideas land near each other* even when the words differ.
+
+---
+
+## Stage 5 — The semantic search tool (`search_clinical_notes`)
+
+> Add a second tool to the MCP server: `search_clinical_notes(patient_id, query)`. It should embed
+> the query, do a pgvector similarity search against that patient's note chunks, and return the
+> top few passages. Then let's test it: search one patient for something like "chest pain" and
+> see if it surfaces the right notes even if those exact words aren't used.
+
+**Done when:** a natural-language query returns relevant note passages for a patient.
+
+*Why it matters:* This is the payoff — the agent can now *reason over* a patient's notes, not
+just fetch them.
+
+---
+
+## Stage 6 — Hand the server to Claude Code
+
+> Help me register this MCP server with Claude Code so the agent itself can call `get_patient`
+> and `search_clinical_notes`. Then ask the agent a question that makes it use both tools, e.g.
+> "Summarize this patient and tell me if there's anything about chest pain in their notes."
+
+**Done when:** Claude Code calls your tools and answers using live patient data. **This is the showcase moment.**
+
+---
+
+## Stage 7 — Stretch / discussion: when a knowledge graph wins
+
+> We did semantic search with a vector store. Explain — with a concrete clinical example — when a
+> **knowledge graph** (like Graphiti) would do better: questions about *relationships over time*,
+> e.g. "which medication was started after which diagnosis, and did the lab values change after?"
+> What would it take to add Graphiti alongside what we built?
+
+**Done when:** you can name one question a vector store answers well and one a knowledge graph answers better.
+
+---
+
+## If you fall behind
+
+Each stage stands alone. Skip ahead and ask Claude Code to scaffold the earlier stage quickly,
+or pair up with someone who got further. The runbook isn't a race — it's a map.
